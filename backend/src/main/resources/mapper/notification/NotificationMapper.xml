@@ -11,10 +11,11 @@
         <result column="type" property="type"/>
         <result column="is_read" property="isRead"/>
         <result column="created_at" property="createdAt"/>
+        <result column="borrow_record_id" property="borrowRecordId"/>
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, user_id, title, content, type, is_read, created_at
+        id, user_id, title, content, type, is_read, created_at, borrow_record_id
     </sql>
 
     <select id="selectById" resultMap="BaseResultMap">
@@ -78,8 +79,8 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO notifications (user_id, title, content, type, is_read, created_at)
-        VALUES (#{userId}, #{title}, #{content}, #{type}, #{isRead}, NOW())
+        INSERT INTO notifications (user_id, title, content, type, is_read, created_at, borrow_record_id)
+        VALUES (#{userId}, #{title}, #{content}, #{type}, #{isRead}, NOW(), #{borrowRecordId})
     </insert>
 
     <insert id="batchInsert">
@@ -150,4 +151,11 @@
     <update id="markAllAsRead">
         UPDATE notifications SET is_read = 1 WHERE user_id = #{userId} AND is_read = 0
     </update>
+
+    <select id="existsByUserIdAndBorrowRecordIdAndType" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM notifications
+        WHERE user_id = #{userId}
+          AND borrow_record_id = #{borrowRecordId}
+          AND type = #{type}
+    </select>
 </mapper>

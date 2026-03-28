@@ -251,21 +251,22 @@ public class BorrowServiceImpl extends BaseServiceImpl<BorrowRecordMapper, Borro
         LocalDateTime endDate = startDate.plusDays(reminderDaysBefore);
 
         List<BorrowRecord> records = baseMapper.selectDueSoon(startDate, endDate);
+        int sentCount = 0;
 
         for (BorrowRecord record : records) {
-            Notification notification = new Notification();
-            notification.setUserId(record.getUserId());
-            notification.setTitle("借阅到期提醒");
-            notification.setContent(String.format("您借阅的《%s》将于%s到期，请及时归还或续借。",
-                    record.getBookTitle(),
-                    record.getDueDate().toLocalDate().toString()));
-            notification.setType(2);
-            notification.setIsRead(0);
-
-            notificationService.save(notification);
+            // 检查是否已发送过该借阅记录的到期提醒
+            if (!notificationService.hasReceivedDueReminder(record.getUserId(), record.getId())) {
+                notificationService.sendDueReminder(
+                        record.getUserId(),
+                        record.getBookTitle(),
+                        record.getDueDate().toLocalDate().toString(),
+                        record.getId()
+                );
+                sentCount++;
+            }
         }
 
-        log.info("发送到期提醒完成，共{}条", records.size());
+        log.info("发送到期提醒完成，共{}条待提醒，实际发送{}条", records.size(), sentCount);
     }
 
     @Override
