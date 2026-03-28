@@ -10,7 +10,6 @@ import com.library.module.borrow.dto.BorrowQueryDTO;
 import com.library.module.borrow.entity.BorrowRecord;
 import com.library.module.borrow.mapper.BorrowRecordMapper;
 import com.library.module.borrow.service.BorrowService;
-import com.library.module.notification.entity.Notification;
 import com.library.module.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -253,16 +252,12 @@ public class BorrowServiceImpl extends BaseServiceImpl<BorrowRecordMapper, Borro
         List<BorrowRecord> records = baseMapper.selectDueSoon(startDate, endDate);
 
         for (BorrowRecord record : records) {
-            Notification notification = new Notification();
-            notification.setUserId(record.getUserId());
-            notification.setTitle("借阅到期提醒");
-            notification.setContent(String.format("您借阅的《%s》将于%s到期，请及时归还或续借。",
+            notificationService.sendDueReminder(
+                    record.getUserId(),
                     record.getBookTitle(),
-                    record.getDueDate().toLocalDate().toString()));
-            notification.setType(2);
-            notification.setIsRead(0);
-
-            notificationService.save(notification);
+                    record.getDueDate().toLocalDate().toString(),
+                    record.getId()
+            );
         }
 
         log.info("发送到期提醒完成，共{}条", records.size());

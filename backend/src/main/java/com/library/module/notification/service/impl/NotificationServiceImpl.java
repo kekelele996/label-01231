@@ -69,4 +69,21 @@ public class NotificationServiceImpl extends BaseServiceImpl<NotificationMapper,
         save(notification);
         log.info("发送到期提醒: userId={}, book={}", userId, bookTitle);
     }
+
+    @Override
+    public void sendDueReminder(Long userId, String bookTitle, String dueDate, Long relatedId) {
+        if (baseMapper.existsByTypeAndRelatedId(2, relatedId)) {
+            log.debug("到期提醒已存在，跳过: userId={}, book={}, relatedId={}", userId, bookTitle, relatedId);
+            return;
+        }
+        Notification notification = new Notification();
+        notification.setUserId(userId);
+        notification.setTitle("借阅到期提醒");
+        notification.setContent(String.format("您借阅的《%s》将于%s到期，请及时归还或续借。", bookTitle, dueDate));
+        notification.setType(2);
+        notification.setIsRead(0);
+        notification.setRelatedId(relatedId);
+        save(notification);
+        log.info("发送到期提醒: userId={}, book={}, relatedId={}", userId, bookTitle, relatedId);
+    }
 }

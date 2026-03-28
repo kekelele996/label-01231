@@ -10,11 +10,12 @@
         <result column="content" property="content"/>
         <result column="type" property="type"/>
         <result column="is_read" property="isRead"/>
+        <result column="related_id" property="relatedId"/>
         <result column="created_at" property="createdAt"/>
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, user_id, title, content, type, is_read, created_at
+        id, user_id, title, content, type, is_read, related_id, created_at
     </sql>
 
     <select id="selectById" resultMap="BaseResultMap">
@@ -78,23 +79,23 @@
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO notifications (user_id, title, content, type, is_read, created_at)
-        VALUES (#{userId}, #{title}, #{content}, #{type}, #{isRead}, NOW())
+        INSERT INTO notifications (user_id, title, content, type, is_read, related_id, created_at)
+        VALUES (#{userId}, #{title}, #{content}, #{type}, #{isRead}, #{relatedId}, NOW())
     </insert>
 
     <insert id="batchInsert">
-        INSERT INTO notifications (user_id, title, content, type, is_read, created_at)
+        INSERT INTO notifications (user_id, title, content, type, is_read, related_id, created_at)
         VALUES
         <foreach collection="list" item="item" separator=",">
-            (#{item.userId}, #{item.title}, #{item.content}, #{item.type}, #{item.isRead}, NOW())
+            (#{item.userId}, #{item.title}, #{item.content}, #{item.type}, #{item.isRead}, #{item.relatedId}, NOW())
         </foreach>
     </insert>
 
     <insert id="batchInsertNotifications">
-        INSERT INTO notifications (user_id, title, content, type, is_read, created_at)
+        INSERT INTO notifications (user_id, title, content, type, is_read, related_id, created_at)
         VALUES
         <foreach collection="list" item="item" separator=",">
-            (#{item.userId}, #{item.title}, #{item.content}, #{item.type}, 0, NOW())
+            (#{item.userId}, #{item.title}, #{item.content}, #{item.type}, 0, #{item.relatedId}, NOW())
         </foreach>
     </insert>
 
@@ -105,6 +106,7 @@
             <if test="content != null">content = #{content},</if>
             <if test="type != null">type = #{type},</if>
             <if test="isRead != null">is_read = #{isRead},</if>
+            <if test="relatedId != null">related_id = #{relatedId},</if>
         </set>
         WHERE id = #{id}
     </update>
@@ -150,4 +152,9 @@
     <update id="markAllAsRead">
         UPDATE notifications SET is_read = 1 WHERE user_id = #{userId} AND is_read = 0
     </update>
+
+    <select id="existsByTypeAndRelatedId" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM notifications
+        WHERE type = #{type} AND related_id = #{relatedId}
+    </select>
 </mapper>

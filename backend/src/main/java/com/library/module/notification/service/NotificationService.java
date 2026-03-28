@@ -41,4 +41,9 @@ public interface NotificationService extends BaseService<Notification> {
      * 发送到期提醒
      */
     void sendDueReminder(Long userId, String bookTitle, String dueDate);
+
+    /**
+     * 发送到期提醒（带关联ID去重）
+     */
+    void sendDueReminder(Long userId, String bookTitle, String dueDate, Long relatedId);
 }
