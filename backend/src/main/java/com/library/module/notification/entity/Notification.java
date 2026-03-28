@@ -49,4 +49,9 @@ public class Notification implements Serializable {
      * 创建时间
      */
     private LocalDateTime createdAt;
+
+    /**
+     * 借阅记录ID（用于去重）
+     */
+    private Long borrowRecordId;
 }

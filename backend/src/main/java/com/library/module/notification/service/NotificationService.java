@@ -41,4 +41,14 @@ public interface NotificationService extends BaseService<Notification> {
      * 发送到期提醒
      */
     void sendDueReminder(Long userId, String bookTitle, String dueDate);
+
+    /**
+     * 发送到期提醒（带借阅记录ID，用于去重）
+     */
+    void sendDueReminder(Long userId, String bookTitle, String dueDate, Long borrowRecordId);
+
+    /**
+     * 检查用户是否已收到某条借阅记录的到期提醒
+     */
+    boolean hasReceivedDueReminder(Long userId, Long borrowRecordId);
 }

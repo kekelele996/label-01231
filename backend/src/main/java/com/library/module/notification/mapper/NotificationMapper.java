@@ -47,4 +47,11 @@ public interface NotificationMapper extends BaseMapper<Notification> {
      * 批量插入通知
      */
     int batchInsertNotifications(@Param("list") List<Notification> notifications);
+
+    /**
+     * 检查用户是否已收到某条借阅记录的到期提醒
+     */
+    boolean existsByUserIdAndBorrowRecordIdAndType(@Param("userId") Long userId,
+                                                    @Param("borrowRecordId") Long borrowRecordId,
+                                                    @Param("type") Integer type);
 }
