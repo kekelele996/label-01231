@@ -47,4 +47,9 @@ public interface NotificationMapper extends BaseMapper<Notification> {
      * 批量插入通知
      */
     int batchInsertNotifications(@Param("list") List<Notification> notifications);
+
+    /**
+     * 检查是否已存在相同类型和关联ID的通知
+     */
+    boolean existsByTypeAndRelatedId(@Param("type") Integer type, @Param("relatedId") Long relatedId);
 }

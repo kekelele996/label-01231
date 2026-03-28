@@ -158,10 +158,12 @@ CREATE TABLE notifications (
     content TEXT COMMENT '内容',
     type TINYINT DEFAULT 1 COMMENT '类型:1系统通知2到期提醒3逾期通知',
     is_read TINYINT DEFAULT 0 COMMENT '是否已读:0未读1已读',
+    related_id BIGINT COMMENT '关联ID(如借阅记录ID)，用于去重',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     INDEX idx_user_id (user_id),
     INDEX idx_is_read (is_read),
-    INDEX idx_type (type)
+    INDEX idx_type (type),
+    INDEX idx_related_id (related_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='通知表';
 
 -- ----------------------------
